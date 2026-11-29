@@ -29,7 +29,7 @@ A structured interview preparation repository for **SDE-3, Principal Engineer, V
 | Module 5 — Microservices | ⏳ Planned |
 | Module 6 — Kafka & Redis | ⏳ Planned |
 | Module 7 — Kubernetes & OpenShift | ⏳ Planned |
-| Module 8 — System Design (HLD) | ⏳ Planned |
+| Module 8 — System Design (HLD) | 🟢 In Progress |
 | Module 9 — Low Level Design | ⏳ Planned |
 | Module 10 — AI Backend Engineering | ⏳ Planned |
 | Module 11 — DSA (Java) | ⏳ Planned |
@@ -59,13 +59,18 @@ Neha-Interview-Bootcamp-2026/
 │   │   └── Day-01-ConcurrentHashMap.md
 │   └── 04-Java21/
 │
-├── 02-SpringBoot/
-├── 03-Microservices/
 ├── 04-System-Design/
-├── 05-DSA/
+│   └── Rate-Limiter-Cheat-Sheet.md
+│
 ├── 06-AI-Engineering/
 └── Resources/
 ```
+
+---
+
+## ⚡ Interview Quick References
+
+- [Rate Limiter — Interview Cheat Sheet](04-System-Design/Rate-Limiter-Cheat-Sheet.md): algorithms, Java concurrency, single-JVM vs distributed design, Redis atomicity, trade-offs, and interview checklist.
 
 ---
 
@@ -75,7 +80,8 @@ Neha-Interview-Bootcamp-2026/
 |-----|-------|--------|
 | Day 00 | OOP Four Pillars | ✅ |
 | Day 01 | equals(), hashCode(), String Immutability | ✅ |
-| Day 02 | HashMap Internals | ⏳ |\n| Concurrency | ConcurrentHashMap, Synchronization, Locks, Thread Pools, CompletableFuture | ✅ |
+| Day 02 | HashMap Internals | ⏳ |
+| Concurrency | ConcurrentHashMap, Synchronization, Locks, Thread Pools, CompletableFuture | ✅ |
 
 ---
 
