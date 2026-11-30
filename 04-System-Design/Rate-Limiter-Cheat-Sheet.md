@@ -128,25 +128,39 @@ return false;
 Maintain:
 - `previousWindowCount`
 - `currentWindowCount`
-- `elapsedFraction`: fraction of the current window that has elapsed, between 0 and 1.
+- `windowStartTime`
+- `windowSizeMillis`
+- `maxRequests`
 
-Estimate the rolling count:
-
-```text
-estimatedCount =
-    previousWindowCount * (1 - elapsedFraction)
-    + currentWindowCount
-```
-
-Allow if `estimatedCount < maxRequests`.
-
-Example: previous count = 40, current count = 10, and 25% of the current window has elapsed:
+Calculate the remaining time in the current window:
 
 ```text
-estimatedCount = 40 * (1 - 0.25) + 10
-               = 30 + 10
-               = 40
+elapsedTime = now - windowStartTime
+remainingTime = windowSizeMillis - elapsedTime
+previousContribution =
+    previousWindowCount * (remainingTime / windowSizeMillis)
+estimatedCount = previousContribution + currentWindowCount
 ```
+
+Allow if `estimatedCount < maxRequests`, then increment `currentWindowCount`. Do not increment the counter for a rejected request.
+
+Example: window size = 60 seconds, elapsed time = 15 seconds, previous count = 80, and current count = 20:
+
+```text
+remainingTime = 60 - 15 = 45 seconds
+previousContribution = 80 * (45 / 60) = 60
+estimatedCount = 60 + 20 = 80
+```
+
+In Java, use floating-point division so the weighting is not truncated:
+
+```java
+double previousContribution =
+    previousWindowCount * ((double) remainingTime / windowSizeMillis);
+double estimatedCount = previousContribution + currentWindowCount;
+```
+
+When a window expires, shift the current count into the previous count and reset the current count. If two or more complete windows have elapsed, both counts should be reset to zero. Advance `windowStartTime` by the number of complete windows passed so the window boundaries remain aligned.
 
 This is an estimate: it assumes previous-window traffic was distributed uniformly. It does not know the exact timestamp of each previous request.
 
@@ -159,6 +173,13 @@ Concept:
 - Queue capacity controls burst absorption; drain rate controls output rate.
 
 **Important distinction:** Token Bucket permits bursts up to available capacity. Leaky Bucket smooths the output rate. A queue-based leaky bucket can add waiting time.
+
+**Two implementation styles to recognise:**
+
+1. **Queue-based traffic shaper:** Store actual tasks in a bounded FIFO queue (for example, `ArrayBlockingQueue<Runnable>`). A scheduled worker polls and executes one task at a fixed interval. Queue capacity controls how many tasks can wait; `leakRate` determines the interval (`intervalMillis = 1000 / leakRate`). `offer()` returns false when the queue is full. An accepted task is queued, not necessarily already executed.
+2. **Counter-based admission limiter:** Store an estimated numeric queue occupancy per client. On each incoming request, calculate elapsed time with `System.nanoTime()`, subtract the leaked amount (`elapsedSeconds * leakRatePerSecond`), clamp occupancy at zero, reject if occupancy is at capacity, otherwise increment occupancy. This needs no background worker and does not store or execute the actual request.
+
+The first implementation smooths and executes work asynchronously. The second decides whether a request may enter the system. They use the same leaky-bucket idea but solve different operational problems. In a per-client implementation, a `ConcurrentHashMap<String, LeakyBucket>` can locate each bucket, while synchronizing the bucket's complete leak → capacity check → increment operation protects its mutable state within one JVM.
 
 ---
 
