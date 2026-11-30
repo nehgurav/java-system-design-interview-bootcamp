@@ -60,7 +60,8 @@ Neha-Interview-Bootcamp-2026/
 │   └── 04-Java21/
 │
 ├── 04-System-Design/
-│   └── Rate-Limiter-Cheat-Sheet.md
+│   ├── Rate-Limiter-Cheat-Sheet.md
+│   └── API-Security-Cheat-Sheet.md
 │
 ├── 06-AI-Engineering/
 └── Resources/
@@ -71,6 +72,7 @@ Neha-Interview-Bootcamp-2026/
 ## ⚡ Interview Quick References
 
 - [Rate Limiter — Interview Cheat Sheet](04-System-Design/Rate-Limiter-Cheat-Sheet.md): algorithms, Java concurrency, single-JVM vs distributed design, Redis atomicity, trade-offs, and interview checklist.
+- [API Security — Interview Cheat Sheet](04-System-Design/API-Security-Cheat-Sheet.md): encryption, TLS, OpenShift Route termination, Istio mTLS, OAuth2 Client Credentials, JWT/JWKS, key rotation, and defence-in-depth architecture.
 
 ---
 
